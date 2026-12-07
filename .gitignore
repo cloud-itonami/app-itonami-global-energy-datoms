@@ -7,3 +7,6 @@ node_modules/
 # checkouts of other repositories used only for verification
 .sources/
 .joins/
+
+# OSDK (Kanji #655 dual-maintenance): compiled IR
+osdk/ontology.json
