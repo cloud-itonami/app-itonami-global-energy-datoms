@@ -1,0 +1,30 @@
+name: OSDK parity (dual mode)
+
+# Kanji #655 Wave 1: the .edn files stay canonical; osdk/ mirrors them.
+# Fails on any drift between a tracked EDN data file and its .osdk.mts module.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - name: EDN <-> .osdk.mts lossless parity
+        run: pnpm osdk:parity
+      - name: Install @osdk/maker
+        run: pnpm install --frozen-lockfile
+      - name: Compile ontology.mts with @osdk/maker
+        run: pnpm osdk:compile
