@@ -1,0 +1,136 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-global-energy-datoms
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.globalenergydatoms.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
+  (:authority "cloud-itonami/app-itonami-global-energy-datoms")
+  (:iri-base "https://itonami.cloud/ns/global-energy-datoms#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
+
+  (class :global-energy-datoms/EnergySeriesRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :global-energy-datoms/seriesId)
+    (:required [:global-energy-datoms/seriesId :global-energy-datoms/sourceName :global-energy-datoms/iso3Code :global-energy-datoms/year :global-energy-datoms/metricValue :global-energy-datoms/metricUnit :global-energy-datoms/lastUpdated])
+    (:invariant "Every EnergySeriesRecord must have a non-null iso3Code and a year within the source's declared yearRange.")
+    (:meaning "governs the deterministic projection of upstream energy data into the common EDN contract"))
+
+  (class :global-energy-datoms/SourceProvenanceEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :global-energy-datoms/provenanceId)
+    (:required [:global-energy-datoms/provenanceId :global-energy-datoms/sourceRepo :global-energy-datoms/releaseTag :global-energy-datoms/recordCount :global-energy-datoms/snapshotDate :global-energy-datoms/licenseStatus :global-energy-datoms/seriesId])
+    (:invariant "A SourceProvenanceEntry must exist for every EnergySeriesRecord before the record is considered queryable.")
+    (:meaning "ensures traceability from raw upstream source through projection to published artifact"))
+
+  (class :global-energy-datoms/QualityReportEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :global-energy-datoms/reportId)
+    (:required [:global-energy-datoms/reportId :global-energy-datoms/sourceName :global-energy-datoms/iso3CoverageCount :global-energy-datoms/provenanceComplete :global-energy-datoms/floorValueViolations :global-energy-datoms/reportTimestamp :global-energy-datoms/provenanceId])
+    (:invariant "An external join is only valid when the CoverageRegistryEntry joinKey matches the target repository's jurisdiction code with measured record")
+    (:meaning "enforces that cross-repository joins use only verified, safe join keys"))
+
+  (class :global-energy-datoms/CoverageRegistryEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :global-energy-datoms/coverageId)
+    (:required [:global-energy-datoms/coverageId :global-energy-datoms/sourceName :global-energy-datoms/geoCoverage :global-energy-datoms/yearRangeStart :global-energy-datoms/yearRangeEnd :global-energy-datoms/joinKey :global-energy-datoms/externalJoinCount :global-energy-datoms/provenanceId])
+    (:invariant "If pinnedSha differs from currentSha, driftDetected must be true and a drift record must exist.")
+    (:meaning "detects and records divergence between pinned and live upstream source versions"))
+
+  (class :global-energy-datoms/UpstreamDriftRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :global-energy-datoms/driftId)
+    (:required [:global-energy-datoms/driftId :global-energy-datoms/sourceName :global-energy-datoms/pinnedSha :global-energy-datoms/currentSha :global-energy-datoms/driftDetected :global-energy-datoms/detectionTimestamp :global-energy-datoms/provenanceId])
+    (:invariant "A YataVerseReceipt cannot be modified after verified is set to true; contentHash must match the artifact's computed hash.")
+    (:meaning "provides immutable, content-addressable proof of storage snapshot integrity"))
+
+  (class :global-energy-datoms/YataVerseReceipt
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :global-energy-datoms/receiptId)
+    (:required [:global-energy-datoms/receiptId :global-energy-datoms/snapshotDate :global-energy-datoms/artifactPath :global-energy-datoms/contentHash :global-energy-datoms/verified :global-energy-datoms/coverageId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "Immutable receipt for a storage snapshot containing content-addressable identifiers for each EDN artifact."))
+
+  (relation :global-energy-datoms/seriesHasProvenance
+    (:from :global-energy-datoms/EnergySeriesRecord)
+    (:to :global-energy-datoms/SourceProvenanceEntry)
+    (:foreign-key :global-energy-datoms/seriesId))
+
+  (relation :global-energy-datoms/sourceHasQualityReport
+    (:from :global-energy-datoms/SourceProvenanceEntry)
+    (:to :global-energy-datoms/QualityReportEntry)
+    (:foreign-key :global-energy-datoms/provenanceId))
+
+  (relation :global-energy-datoms/sourceHasCoverageEntry
+    (:from :global-energy-datoms/SourceProvenanceEntry)
+    (:to :global-energy-datoms/CoverageRegistryEntry)
+    (:foreign-key :global-energy-datoms/provenanceId))
+
+  (relation :global-energy-datoms/sourceHasDriftRecord
+    (:from :global-energy-datoms/SourceProvenanceEntry)
+    (:to :global-energy-datoms/UpstreamDriftRecord)
+    (:foreign-key :global-energy-datoms/provenanceId))
+
+  (relation :global-energy-datoms/snapshotContainsReceipt
+    (:from :global-energy-datoms/CoverageRegistryEntry)
+    (:to :global-energy-datoms/YataVerseReceipt)
+    (:foreign-key :global-energy-datoms/coverageId))
+
+  (cross-relation :global-energy-datoms/globalEnergyDatomsToRepositoryAnchor
+    (:from :global-energy-datoms/EnergySeriesRecord)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :global-energy-datoms/repositoryAnchorId))
+
+  (cross-relation :global-energy-datoms/globalEnergyDatomsToCanonicalParent
+    (:from :global-energy-datoms/EnergySeriesRecord)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :global-energy-datoms/canonicalTargetId))
+
+  (action :global-energy-datoms/register-energy-series
+    (:target :global-energy-datoms/EnergySeriesRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new energy series record from an upstream data projection, validating ISO3 code and year range against the coverage registry."))
+
+  (action :global-energy-datoms/update-source-provenance
+    (:target :global-energy-datoms/SourceProvenanceEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Updates the provenance metadata for a data source including release tag, record count, and license status."))
+
+  (action :global-energy-datoms/flag-upstream-drift
+    (:target :global-energy-datoms/UpstreamDriftRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a detected drift event between the pinned source SHA and the current upstream state."))
+
+  (action :global-energy-datoms/verify-quality-report
+    (:target :global-energy-datoms/QualityReportEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a quality report entry as verified after automated checks pass for ISO3 coverage, provenance completeness, and floor-value compliance."))
+
+  (action :global-energy-datoms/seal-yata-verse-receipt
+    (:target :global-energy-datoms/YataVerseReceipt)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a storage snapshot receipt as verified and immutable, locking the content hash for audit purposes."))
+
+)

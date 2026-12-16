@@ -1,0 +1,60 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-global-energy-datoms
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.globalenergydatoms.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-global-energy-datoms")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 8)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 11303)
+    (:md/sha256 "fed077f4493b26e7746c995afa48a0007edbb28420ee0da6b78e197bb3811b3d"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "docs/DATA-LICENSES-STATUS.md")
+    (:md/role :doc)
+    (:md/bytes 1876)
+    (:md/sha256 "a3766f68826dec2d3a3aa171358b1c7daea249064360ae204f43fab5ada7138b"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/ci-design.md")
+    (:md/role :doc)
+    (:md/bytes 1381)
+    (:md/sha256 "dd3985453d1b8622212d1a8f51b3a27c615923ca0d1368a00332817d850c24ea"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/snapshot-change-2026-11-21.md")
+    (:md/role :doc)
+    (:md/bytes 6784)
+    (:md/sha256 "5bb466bfaaddccef85e66ad59b47a52b0b8d8fdda0e33eddecd0726ba4afda71"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "docs/upstream-drift/2026-11-21.md")
+    (:md/role :doc)
+    (:md/bytes 2342)
+    (:md/sha256 "804a514b136356b4db52766aac55d8880e15fb0b2110028fe85346d9765e41b3"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "storage/yataverse-receipts/2026-07-10-snapshot/README.md")
+    (:md/role :readme)
+    (:md/bytes 2651)
+    (:md/sha256 "eaaa52bb25bbf41f436b38e9530f8d633729a0ad76a191898adfc81085b1c4bc"))
+
+  (instance :gov/DocumentationArtifact :md/doc-7
+    (:md/path "storage/yataverse-receipts/2026-11-21/README.md")
+    (:md/role :readme)
+    (:md/bytes 1426)
+    (:md/sha256 "63686be95126e63582dcd35d3702a8a6291cd809c939e2d1e263738d5e5b7ddf"))
+
+  (instance :gov/DocumentationArtifact :md/doc-8
+    (:md/path "storage/yataverse-receipts/README.md")
+    (:md/role :readme)
+    (:md/bytes 1189)
+    (:md/sha256 "b0ed1d44fd785941d25faf71ce8568924681bca86e379706e6db5f58243e1782"))
+
+)
