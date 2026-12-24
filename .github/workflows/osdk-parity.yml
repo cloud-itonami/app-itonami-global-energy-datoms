@@ -3,10 +3,8 @@ name: OSDK parity (dual mode)
 # Kanji #655 Wave 1: the .edn files stay canonical; osdk/ mirrors them.
 # Fails on any drift between a tracked EDN data file and its .osdk.mts module.
 
+# Manual only: the checks run from .awai/ci.json on the Awai VM plane (AWAI-4466).
 on:
-  pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

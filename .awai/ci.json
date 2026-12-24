@@ -1,0 +1,57 @@
+{
+  "schema": "awai-repo-ci.v1",
+  "image": "awai-ci-clj24:20261217",
+  "jobs": [
+    {
+      "id": "contract",
+      "memoryMiB": 3072,
+      "install": [
+        "d=.awai-ci/kotoba; git init -q $d && git -C $d remote add origin https://github.com/kotoba-lang/kotoba.git && git -C $d sparse-checkout set --no-cone '/lib/kotoba.text/src/' '/lib/kotoba.datalog/src/' '/lib/kotoba.test/src/' '/lib/kotoba.coll/src/' '/lib/kotoba.datomSource/src/' '/lib/kotoba.spec/src/' && git -C $d fetch -q --depth 1 --filter=blob:none origin b94158fd48ec541b70d3c455912a06f407537ddc && git -C $d checkout -q FETCH_HEAD",
+        "d=.sources/jp.go.meti.enecho; git init -q $d && git -C $d remote add origin https://github.com/etzhayyim/jp.go.meti.enecho.git && git -C $d fetch -q --depth 1 --filter=blob:none origin cc2d7e4f5400a1d6c06b6d8fa60345e37d8473b2 && git -C $d checkout -q FETCH_HEAD",
+        "d=.sources/org.worldbank.api; git init -q $d && git -C $d remote add origin https://github.com/cloud-itonami/app-itonami-org.worldbank.api.git && git -C $d fetch -q --depth 1 --filter=blob:none origin 04a43f3ec7db5fb00b6e088f87358aa834733723 && git -C $d checkout -q FETCH_HEAD",
+        "d=.sources/org.ourworldindata; git init -q $d && git -C $d remote add origin https://github.com/cloud-itonami/app-itonami-org.ourworldindata.git && git -C $d fetch -q --depth 1 --filter=blob:none origin 0f13c95e5c7827e08ee7db4629adaa4c5e900fe0 && git -C $d checkout -q FETCH_HEAD",
+        "d=.sources/org.un.unstats; git init -q $d && git -C $d remote add origin https://github.com/cloud-itonami/app-itonami-org.un.unstats.git && git -C $d fetch -q --depth 1 --filter=blob:none origin e4c20495a5c85e3ea36ef8ce495f7b5cf55c9b43 && git -C $d checkout -q FETCH_HEAD",
+        "d=.joins/app-itonami-global-legislation-datoms; git init -q $d && git -C $d remote add origin https://github.com/cloud-itonami/app-itonami-global-legislation-datoms.git && git -C $d sparse-checkout set --no-cone '/data/*.edn' '/coverage/' '/sources.lock.edn' && git -C $d fetch -q --depth 1 --filter=blob:none origin 3849e1ef215420821f9d17fdb6f9a29dec90b406 && git -C $d checkout -q FETCH_HEAD"
+      ],
+      "steps": [
+        {
+          "id": "source-hashes-and-lock",
+          "run": "k() { KBB_NO_STDLIB=1 kbb --backend sci --config /dev/null --classpath \".:adapters$(printf ':%s' .awai-ci/kotoba/lib/*/src)\" \"$@\"; }; k bin/verify-source-catalogs.cljk .sources; k bin/verify-ci-lock.cljk"
+        },
+        {
+          "id": "rebuild-projections",
+          "run": "k() { KBB_NO_STDLIB=1 kbb --backend sci --config /dev/null --classpath \".:adapters$(printf ':%s' .awai-ci/kotoba/lib/*/src)\" \"$@\"; }; k bin/build.cljk .sources; k bin/build-quality-report.cljk; git diff --exit-code -- data"
+        },
+        {
+          "id": "jurisdiction-join",
+          "run": "k() { KBB_NO_STDLIB=1 kbb --backend sci --config /dev/null --classpath \".:adapters$(printf ':%s' .awai-ci/kotoba/lib/*/src)\" \"$@\"; }; k bin/verify-jurisdiction-join.cljk .joins/app-itonami-global-legislation-datoms"
+        },
+        {
+          "id": "query-contract",
+          "run": "k() { KBB_NO_STDLIB=1 kbb --backend sci --config /dev/null --classpath \".:adapters$(printf ':%s' .awai-ci/kotoba/lib/*/src)\" \"$@\"; }; k test/query_contract.cljk"
+        }
+      ]
+    },
+    {
+      "id": "osdk-parity",
+      "memoryMiB": 2048,
+      "install": [
+        "pnpm install --frozen-lockfile"
+      ],
+      "steps": [
+        {
+          "id": "parity",
+          "run": "pnpm osdk:parity"
+        },
+        {
+          "id": "packaging-gate",
+          "run": "node --test bin/verify-packaging-gate.test.mts"
+        },
+        {
+          "id": "compile",
+          "run": "pnpm osdk:compile"
+        }
+      ]
+    }
+  ]
+}
