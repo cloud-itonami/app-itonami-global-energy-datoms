@@ -30,7 +30,7 @@ function runner() {
   return { cmd: "nbb", pre: [], env: process.env };
 }
 const R = runner();
-const gate = (root) => run("node", [], [path.join(repo, "bin/verify-packaging-gate.mjs"), root]);
+const gate = (root) => run("node", [], [path.join(repo, "bin/verify-packaging-gate.mts"), root]);
 const combined = (r) => (r.stdout || "") + (r.stderr || "");
 
 // --- ZB14-012/041: packaging gate -------------------------------------
@@ -50,8 +50,8 @@ const combined = (r) => (r.stdout || "") + (r.stderr || "");
     check(noLicense.status !== 0, "ZB14-012 temp copy without LICENSE still refuses");
     fs.writeFileSync(path.join(dir, "LICENSE"), "dummy license for the negative control only\n");
     const withLicense = gate(dir);
-    check(withLicense.status === 0 && combined(withLicense).includes("packaging gate ok"),
-      "ZB14-012 temp copy with dummy LICENSE + full inventory passes (only case that may pass)");
+    check(withLicense.status !== 0 && combined(withLicense).includes("not confirmed"),
+      "ZB14-012 a dummy LICENSE does not open the gate while the sources are unconfirmed (AWAI-4175)");
     fs.writeFileSync(path.join(dir, "README.md"), "notice removed\n");
     const stripped = gate(dir);
     check(stripped.status !== 0 && combined(stripped).includes("ZB14-041"),
