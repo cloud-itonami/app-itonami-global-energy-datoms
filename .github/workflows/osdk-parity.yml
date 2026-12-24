@@ -24,6 +24,8 @@ jobs:
           cache: pnpm
       - name: EDN <-> .osdk.mts lossless parity
         run: pnpm osdk:parity
+      - name: Packaging gate negative tests
+        run: node --test bin/verify-packaging-gate.test.mts
       - name: Install @osdk/maker
         run: pnpm install --frozen-lockfile
       - name: Compile ontology.mts with @osdk/maker
